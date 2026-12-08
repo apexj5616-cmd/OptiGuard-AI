@@ -1,0 +1,308 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile and ocular wellness preferences isolated to the owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 256
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "occupation": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "wearsGlasses": {
+          "type": "boolean"
+        },
+        "dailyScreenGoalHours": {
+          "type": "number"
+        },
+        "themePreference": {
+          "type": "string",
+          "enum": ["dark", "light"],
+          "maxLength": 10
+        },
+        "batterySaverFps": {
+          "type": "number"
+        },
+        "breakIntervalMinutes": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "photoURL",
+        "occupation",
+        "wearsGlasses",
+        "dailyScreenGoalHours",
+        "themePreference",
+        "batterySaverFps",
+        "breakIntervalMinutes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlinkSession": {
+      "title": "BlinkSession",
+      "description": "Real-time MediaPipe blink monitoring session summary.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "avgBpm": {
+          "type": "number"
+        },
+        "minBpm": {
+          "type": "number"
+        },
+        "totalBlinks": {
+          "type": "number"
+        },
+        "durationMinutes": {
+          "type": "number"
+        },
+        "strainScore": {
+          "type": "number"
+        },
+        "confidenceAvg": {
+          "type": "number"
+        },
+        "wearsGlassesMode": {
+          "type": "boolean"
+        },
+        "gazeStability": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "avgBpm",
+        "minBpm",
+        "totalBlinks",
+        "durationMinutes",
+        "strainScore",
+        "confidenceAvg",
+        "wearsGlassesMode",
+        "gazeStability",
+        "notes",
+        "createdAt"
+      ]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Eye-strain risk, self-assessment, and visual acuity test records.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assessmentType": {
+          "type": "string",
+          "enum": ["symptom", "acuity", "risk"],
+          "maxLength": 24
+        },
+        "score": {
+          "type": "number"
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["Low", "Moderate", "Elevated", "High"],
+          "maxLength": 24
+        },
+        "acuityEstimate": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "recommendations": {
+          "type": "array",
+          "maxLength": 8
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "assessmentType",
+        "score",
+        "riskLevel",
+        "acuityEstimate",
+        "summary",
+        "recommendations",
+        "createdAt"
+      ]
+    },
+    "ChallengeProgress": {
+      "title": "ChallengeProgress",
+      "description": "Ocular wellness challenge progress and daily streak tracking.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "challengeKey": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "progress": {
+          "type": "number"
+        },
+        "target": {
+          "type": "number"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "challengeKey",
+        "title",
+        "progress",
+        "target",
+        "completed",
+        "streakDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Persisted AI Eye-Care Assistant consultation summary.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "lastPrompt": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "lastReply": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "messageCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "lastPrompt",
+        "lastReply",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-isolated user profile, prescription flags, and wellness settings."
+    },
+    "/blinkSessions/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/BlinkSession"
+      },
+      "description": "Owner-scoped blink rate and eye-strain monitoring session telemetry."
+    },
+    "/assessments/{assessmentId}": {
+      "schema": {
+        "$ref": "#/entities/Assessment"
+      },
+      "description": "Owner-scoped symptom, risk, and visual acuity assessment records."
+    },
+    "/challenges/{challengeId}": {
+      "schema": {
+        "$ref": "#/entities/ChallengeProgress"
+      },
+      "description": "Owner-scoped ocular wellness challenge progress and streaks."
+    },
+    "/chatThreads/{threadId}": {
+      "schema": {
+        "$ref": "#/entities/ChatThread"
+      },
+      "description": "Owner-scoped AI Eye-Care Assistant consultation snapshots."
+    }
+  }
+}

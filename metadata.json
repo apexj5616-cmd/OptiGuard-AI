@@ -1,0 +1,6 @@
+{
+  "name": "OptiGuard AI",
+  "description": "Intelligent Digital Eye Strain Awareness and Prevention System with real-time blink monitoring, personalized vision therapy, and AI eye-care guidance.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

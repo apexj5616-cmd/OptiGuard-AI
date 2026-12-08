@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'photoURL', 'occupation',
+        'wearsGlasses', 'dailyScreenGoalHours', 'themePreference',
+        'batterySaverFps', 'breakIntervalMinutes', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'photoURL', 'occupation',
+        'wearsGlasses', 'dailyScreenGoalHours', 'themePreference',
+        'batterySaverFps', 'breakIntervalMinutes', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.uid) && data.uid == request.auth.uid
+      && data.email is string && data.email.size() > 0 && data.email.size() <= 256
+      && data.displayName is string && data.displayName.size() <= 120
+      && data.photoURL is string && data.photoURL.size() <= 512
+      && data.occupation is string && data.occupation.size() <= 80
+      && data.wearsGlasses is bool
+      && data.dailyScreenGoalHours is number && data.dailyScreenGoalHours >= 1 && data.dailyScreenGoalHours <= 24
+      && data.themePreference is string && data.themePreference.size() <= 10 && data.themePreference in ['dark', 'light']
+      && data.batterySaverFps is number && data.batterySaverFps >= 2 && data.batterySaverFps <= 30
+      && data.breakIntervalMinutes is number && data.breakIntervalMinutes >= 5 && data.breakIntervalMinutes <= 120
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidBlinkSession(data) {
+      return data.keys().hasAll([
+        'userId', 'avgBpm', 'minBpm', 'totalBlinks', 'durationMinutes',
+        'strainScore', 'confidenceAvg', 'wearsGlassesMode', 'gazeStability',
+        'notes', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'avgBpm', 'minBpm', 'totalBlinks', 'durationMinutes',
+        'strainScore', 'confidenceAvg', 'wearsGlassesMode', 'gazeStability',
+        'notes', 'createdAt'
+      ])
+      && isValidId(data.userId) && data.userId == request.auth.uid
+      && data.avgBpm is number && data.avgBpm >= 0 && data.avgBpm <= 120
+      && data.minBpm is number && data.minBpm >= 0 && data.minBpm <= 120
+      && data.totalBlinks is number && data.totalBlinks >= 0 && data.totalBlinks <= 100000
+      && data.durationMinutes is number && data.durationMinutes >= 0 && data.durationMinutes <= 1440
+      && data.strainScore is number && data.strainScore >= 0 && data.strainScore <= 100
+      && data.confidenceAvg is number && data.confidenceAvg >= 0 && data.confidenceAvg <= 100
+      && data.wearsGlassesMode is bool
+      && data.gazeStability is number && data.gazeStability >= 0 && data.gazeStability <= 100
+      && data.notes is string && data.notes.size() <= 500
+      && data.createdAt is timestamp;
+    }
+
+    function isValidAssessment(data) {
+      return data.keys().hasAll([
+        'userId', 'assessmentType', 'score', 'riskLevel',
+        'acuityEstimate', 'summary', 'recommendations', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'assessmentType', 'score', 'riskLevel',
+        'acuityEstimate', 'summary', 'recommendations', 'createdAt'
+      ])
+      && isValidId(data.userId) && data.userId == request.auth.uid
+      && data.assessmentType is string && data.assessmentType.size() <= 24 && data.assessmentType in ['symptom', 'acuity', 'risk']
+      && data.score is number && data.score >= 0 && data.score <= 100
+      && data.riskLevel is string && data.riskLevel.size() <= 24 && data.riskLevel in ['Low', 'Moderate', 'Elevated', 'High']
+      && data.acuityEstimate is string && data.acuityEstimate.size() <= 64
+      && data.summary is string && data.summary.size() <= 1500
+      && data.recommendations is list && data.recommendations.size() <= 8
+      && (data.recommendations.size() == 0 || (data.recommendations[0] is string && data.recommendations[0].size() <= 240))
+      && data.createdAt is timestamp;
+    }
+
+    function isValidChallenge(data) {
+      return data.keys().hasAll([
+        'userId', 'challengeKey', 'title', 'progress', 'target',
+        'completed', 'streakDays', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'challengeKey', 'title', 'progress', 'target',
+        'completed', 'streakDays', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.userId) && data.userId == request.auth.uid
+      && isValidId(data.challengeKey) && data.challengeKey.size() <= 64
+      && data.title is string && data.title.size() > 0 && data.title.size() <= 120
+      && data.progress is number && data.progress >= 0 && data.progress <= 1000
+      && data.target is number && data.target >= 1 && data.target <= 1000
+      && data.completed is bool
+      && data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 3650
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidChatThread(data) {
+      return data.keys().hasAll([
+        'userId', 'title', 'lastPrompt', 'lastReply', 'messageCount',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'userId', 'title', 'lastPrompt', 'lastReply', 'messageCount',
+        'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.userId) && data.userId == request.auth.uid
+      && data.title is string && data.title.size() > 0 && data.title.size() <= 120
+      && data.lastPrompt is string && data.lastPrompt.size() <= 500
+      && data.lastReply is string && data.lastReply.size() <= 3000
+      && data.messageCount is number && data.messageCount >= 0 && data.messageCount <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'photoURL', 'occupation', 'wearsGlasses',
+          'dailyScreenGoalHours', 'themePreference', 'batterySaverFps',
+          'breakIntervalMinutes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    match /blinkSessions/{sessionId} {
+      allow get: if isVerifiedUser() && isValidId(sessionId) && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(sessionId)
+        && isValidBlinkSession(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(sessionId) && existing().userId == request.auth.uid;
+    }
+
+    match /assessments/{assessmentId} {
+      allow get: if isVerifiedUser() && isValidId(assessmentId) && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(assessmentId)
+        && isValidAssessment(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(assessmentId) && existing().userId == request.auth.uid;
+    }
+
+    match /challenges/{challengeId} {
+      allow get: if isVerifiedUser() && isValidId(challengeId) && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(challengeId)
+        && isValidChallenge(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(challengeId)
+        && existing().userId == request.auth.uid
+        && isValidChallenge(incoming())
+        && !existing().completed
+        && incoming().userId == existing().userId
+        && incoming().challengeKey == existing().challengeKey
+        && incoming().title == existing().title
+        && incoming().target == existing().target
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'progress', 'completed', 'streakDays', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(challengeId) && existing().userId == request.auth.uid;
+    }
+
+    match /chatThreads/{threadId} {
+      allow get: if isVerifiedUser() && isValidId(threadId) && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(threadId)
+        && isValidChatThread(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(threadId)
+        && existing().userId == request.auth.uid
+        && isValidChatThread(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'lastPrompt', 'lastReply', 'messageCount', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(threadId) && existing().userId == request.auth.uid;
+    }
+  }
+}
